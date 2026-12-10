@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Provider Claims Integrity Review: Python + SQL Outlier &amp; Fraud-Risk Notebook · Yasir Bhura</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <main class="wrap project">
+    <p class="top"><a href="/">Yasir Bhura <span>|</span> Projects</a></p>
+    <p class="when">2023 · rebuilt December 2026</p>
+    <h1>Provider Claims Integrity Review: Python + SQL Outlier &amp; Fraud-Risk Notebook</h1>
+    <ul class="skills">
+      <li>SQL</li>
+      <li>Python (Programming Language)</li>
+      <li>Statistical Analysis</li>
+      <li>Risk Assessment</li>
+      <li>Data Collection</li>
+    </ul>
+    <div class="prose">
+      <p>A Python and SQL notebook that screens healthcare provider claims for billing errors and fraud risk. It starts with the raw claims and ends with a ranked list of providers to look into. The original project was in 2023, and I rebuilt and extended it in December 2026 as a documented notebook that anyone can rerun. It uses a synthetic sample dataset (61,560 claims, 380 providers), with no real patient or payer data.</p>
+      <p>Method:</p>
+      <ul>
+        <li>Data validation: checks for unknown payer and CPT codes, billed amounts below allowed amounts, and service dates outside the valid range. Payer-code fixes are documented before any analysis.</li>
+        <li>Five SQL tests (SQLite, window functions):
+          <ul>
+            <li>duplicate billing</li>
+            <li>upcoding, scored as a z-score of the high-complexity code share against specialty peers</li>
+            <li>"impossible days" with more than 12 billed hours</li>
+            <li>charge outliers, using a robust z-score (median/MAD)</li>
+            <li>services billed after coverage ended</li>
+          </ul>
+        </li>
+        <li>A transparent risk score (60% strongest signal + 40% weighted sum) sorts providers into Investigate, Review and Monitor tiers.</li>
+        <li>Checked against anomalies planted in the synthetic data: 100% precision and 94% recall. $50,644 in billed charges sits with the flagged providers.</li>
+      </ul>
+      <p>The write-up has a chart for each test, a findings table with a recommended action for each flagged provider, and a limitations section on what a flag does and doesn't prove. It's published as a styled HTML report.</p>
+      <p>Tools: Python (pandas, matplotlib), SQL (SQLite), Jupyter.</p>
+    </div>
+    <p class="actions">
+      <a class="primary" href="provider_claims_integrity_review.html">Open the notebook report</a>
+      <a href="provider_claims_integrity_review.ipynb" download>Download notebook (.ipynb)</a>
+      <a href="03_Provider_Claims_Integrity_Review.pdf" download>Download PDF</a>
+    </p>
+    <div class="shots">
+      <figure>
+        <img src="03_Claims_Review_Summary.png" alt="Executive summary. Title, executive summary with headline numbers, and section 1, The question, including the short note that the data is synthetic.">
+        <figcaption><strong>Executive summary.</strong> Title, executive summary with headline numbers, and “1 · The question”, including the short note that the data is synthetic.</figcaption>
+      </figure>
+      <figure>
+        <img src="03_Claims_Review_Risk_Scoring.png" alt="Top providers by risk score. Top 15 providers by risk score with their tier and top reason, plus charts of risk score vs. dollars and which tests fire most.">
+        <figcaption><strong>Top providers by risk score.</strong> Top 15 providers by risk score with their tier and top reason, plus charts of risk score vs. dollars and which tests fire most.</figcaption>
+      </figure>
+      <figure>
+        <img src="03_Claims_Review_Findings.png" alt="Findings, recommended actions and limitations. Findings table with a recommended action for each issue, the limitations and next steps, and the footer credit.">
+        <figcaption><strong>Findings, recommended actions and limitations.</strong> Findings table with a recommended action for each issue, the limitations and next steps, and the footer credit.</figcaption>
+      </figure>
+    </div>
+  </main>
+</body>
+</html>

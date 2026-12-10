@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Factory Telemetry Control Room: OEE, Downtime &amp; Predictive Maintenance Dashboard · Yasir Bhura</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <main class="wrap project">
+    <p class="top"><a href="/">Yasir Bhura <span>|</span> Projects</a></p>
+    <p class="when">November 2026 – December 2026</p>
+    <h1>Factory Telemetry Control Room: OEE, Downtime &amp; Predictive Maintenance Dashboard</h1>
+    <ul class="skills">
+      <li>Data Visualization</li>
+      <li>Statistical Analysis</li>
+      <li>Data-driven Decision Making</li>
+      <li>Data Storytelling</li>
+      <li>Microsoft Excel</li>
+    </ul>
+    <div class="prose">
+      <p>An interactive operations dashboard for four fictional plants and 24 machines, covering a full quarter of shift-level telemetry. I built it to show how a plant leader would find where output is being lost and which machines to fix first. It was inspired by my Deloitte Data Analytics program work. It's an independent project, not affiliated with Deloitte, and it runs on a synthetic sample dataset.</p>
+      <p>What it does:</p>
+      <ul>
+        <li>Breaks OEE into availability × performance × quality. You can filter by plant, shift, asset type and time window, and six KPI tiles compare the second half of the period with the first.</li>
+        <li>Plots the daily OEE trend against an 85% world-class line, with key events marked. It also shows a downtime Pareto by cause and a vibration vs. availability scatter with a 4.5 mm/s alarm limit.</li>
+        <li>Adds a weekly asset heatmap, a plant × shift matrix and a sortable asset league table. Clicking a machine opens a drill-down with its vibration history, downtime causes, worst shifts and a maintenance recommendation.</li>
+      </ul>
+      <p>What the sample data shows: fleet OEE is 74.9%, and unplanned downtime is 3,850 hours. One plant's night shift runs at 65.8%, compared with 78.5% on days. A press whose vibration is climbing toward the alarm limit is flagged for maintenance before it fails.</p>
+      <p>Built as a single-file HTML/JavaScript app with hand-coded SVG charts and no libraries.</p>
+    </div>
+    <p class="actions">
+      <a class="primary" href="factory_telemetry_dashboard.html">Open the interactive dashboard</a>
+      <a href="01_Factory_Telemetry_Control_Room.pdf" download>Download PDF</a>
+    </p>
+    <div class="shots">
+      <figure>
+        <img src="01_Factory_Telemetry_Dashboard.png" alt="Main dashboard view. Top of the dashboard: six KPI tiles, the daily OEE trend with annotated events, the downtime Pareto, the vibration scatter and the weekly asset health heatmap.">
+        <figcaption><strong>Main dashboard view.</strong> Top of the dashboard: six KPI tiles, the daily OEE trend with annotated events, the downtime Pareto, the vibration scatter and the weekly asset health heatmap.</figcaption>
+      </figure>
+      <figure>
+        <img src="01_Factory_Telemetry_Asset_Drilldown.png" alt="Asset drill-down: CLT-PRS-02 press. Drill-down for one press, with its vibration history, downtime by cause, worst shifts and a maintenance recommendation.">
+        <figcaption><strong>Asset drill-down: CLT-PRS-02 press.</strong> Drill-down for one press, with its vibration history, downtime by cause, worst shifts and a maintenance recommendation.</figcaption>
+      </figure>
+    </div>
+  </main>
+</body>
+</html>

@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Trade Exception Triage Desk: Rules Engine, Prioritization &amp; Escalation Tool · Yasir Bhura</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <main class="wrap project">
+    <p class="top"><a href="/">Yasir Bhura <span>|</span> Projects</a></p>
+    <p class="when">December 2026</p>
+    <h1>Trade Exception Triage Desk: Rules Engine, Prioritization &amp; Escalation Tool</h1>
+    <ul class="skills">
+      <li>Workflow Analysis</li>
+      <li>Risk Assessment</li>
+      <li>Process Automation</li>
+      <li>Stakeholder Management</li>
+      <li>Data-driven Decision Making</li>
+    </ul>
+    <div class="prose">
+      <p>A working triage tool for a trade-operations desk. It screens a day's trades against 10 settlement and control checks, ranks every exception, explains why each one was flagged and drafts the escalation. It was inspired by my Goldman Sachs Financial Operations program work. It's an independent project, not affiliated with Goldman Sachs, and it runs on synthetic sample trades.</p>
+      <p>How it works:</p>
+      <ul>
+        <li>10 rules: settlement-instruction changes in the last 48 hours, sanctions/KYC hits, cash or margin shortfalls, price and quantity breaks against the counterparty confirmation, settlement-date and account mismatches, client-limit breaches that need a second approver, likely duplicate bookings, and trades left unconfirmed for more than 24 hours.</li>
+        <li>Priority = severity × size × urgency. Urgency goes up as each product's cutoff gets closer. Every score shows its full math, so the ranking can be checked.</li>
+        <li>An as-of time slider replays the day. The queue re-ranks as cutoffs pass, and a chart plots each exception's priority against minutes to cutoff.</li>
+        <li>Clicking an exception opens a detail panel with:
+          <ul>
+            <li>a plain-English reason it was flagged</li>
+            <li>the booked vs. confirmed comparison</li>
+            <li>the owning team and next steps</li>
+            <li>a ready-to-send escalation note</li>
+            <li>an audit trail</li>
+          </ul>
+        </li>
+        <li>Filters cover severity, team and search. There are three sample batches (normal day, year-end peak, stress day), and you can upload your own CSV.</li>
+      </ul>
+      <p>The goal was to make the riskiest, most time-critical break obvious within seconds, and to show how clear process design and communication can cut settlement fails.</p>
+      <p>Built as a single-file HTML/JavaScript app with no libraries.</p>
+    </div>
+    <p class="actions">
+      <a class="primary" href="trade_exception_triage.html">Open the triage desk</a>
+      <a href="04_Trade_Exception_Triage_Desk.pdf" download>Download PDF</a>
+    </p>
+    <div class="shots">
+      <figure>
+        <img src="04_Trade_Exception_Triage_Desk_Full_Page.png" alt="Trade Exception Triage Desk screenshot. Image version of the full desk view, showing the ranked priority queue and the detail panel for the top exception.">
+        <figcaption><strong>Trade Exception Triage Desk screenshot.</strong> Image version of the full desk view, showing the ranked priority queue and the detail panel for the top exception.</figcaption>
+      </figure>
+    </div>
+  </main>
+</body>
+</html>

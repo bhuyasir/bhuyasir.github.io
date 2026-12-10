@@ -1,0 +1,212 @@
+:root {
+  --bg: #f6f4ef;
+  --ink: #1c1916;
+  --muted: #5f5952;
+  --faint: #8a837a;
+  --line: #e3dcd2;
+  --paper: #fffcf8;
+}
+
+* { box-sizing: border-box; }
+
+html { color-scheme: light; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: Georgia, "Iowan Old Style", "Palatino Linotype", Palatino, serif;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+
+a { color: inherit; }
+
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.wrap {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 3.25rem 1.25rem 5rem;
+}
+
+.wrap.project { max-width: 52rem; }
+
+h1 {
+  font-weight: normal;
+  font-size: clamp(1.85rem, 4.2vw, 2.45rem);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  margin: 0 0 0.25rem;
+}
+
+.wrap.project h1 {
+  font-size: clamp(1.6rem, 3.2vw, 2.15rem);
+  margin: 0 0 0.85rem;
+}
+
+.top { margin: 0 0 2.25rem; }
+
+.top a {
+  font-family: "Segoe UI", Helvetica, Arial, sans-serif;
+  font-size: 0.84rem;
+  letter-spacing: 0.01em;
+  text-decoration: none;
+}
+
+.top a:hover { text-decoration: underline; }
+
+.top span {
+  color: var(--faint);
+  margin: 0 0.3rem;
+}
+
+.when {
+  font-family: "Segoe UI", Helvetica, Arial, sans-serif;
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--faint);
+  margin: 0 0 0.45rem;
+}
+
+.skills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  list-style: none;
+  padding: 0;
+  margin: 0 0 1.75rem;
+}
+
+.skills li {
+  font-family: "Segoe UI", Helvetica, Arial, sans-serif;
+  font-size: 0.78rem;
+  color: var(--muted);
+  border: 1px solid var(--line);
+  background: var(--paper);
+  padding: 0.18rem 0.5rem;
+}
+
+.prose p { margin: 0 0 1rem; }
+
+.prose ul { margin: 0 0 1rem; padding-left: 1.15rem; }
+
+.prose li { margin: 0.35rem 0; }
+
+.prose li ul { margin: 0.3rem 0 0.15rem; }
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin: 1.6rem 0 0.4rem;
+}
+
+.actions a {
+  font-family: "Segoe UI", Helvetica, Arial, sans-serif;
+  font-size: 0.9rem;
+  text-decoration: none;
+  border: 1px solid var(--ink);
+  padding: 0.45rem 0.75rem;
+  background: transparent;
+}
+
+.actions a.primary {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.actions a:hover,
+.actions a:focus-visible {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.actions a.primary:hover,
+.actions a.primary:focus-visible {
+  background: transparent;
+  color: var(--ink);
+}
+
+.shots { margin-top: 2.25rem; }
+
+figure { margin: 0 0 1.75rem; }
+
+figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: #fff;
+  border: 1px solid var(--line);
+}
+
+figcaption {
+  margin-top: 0.5rem;
+  font-family: "Segoe UI", Helvetica, Arial, sans-serif;
+  font-size: 0.84rem;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+figcaption strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+ol.index {
+  list-style: none;
+  padding: 0;
+  margin: 2rem 0 0;
+}
+
+ol.index li { border-top: 1px solid var(--line); }
+
+ol.index li:last-child { border-bottom: 1px solid var(--line); }
+
+ol.index a {
+  display: grid;
+  grid-template-columns: 2.4rem 1fr;
+  gap: 0.6rem 0.85rem;
+  padding: 1.2rem 0;
+  text-decoration: none;
+}
+
+ol.index .num {
+  font-family: "Segoe UI", Helvetica, Arial, sans-serif;
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  color: var(--faint);
+  padding-top: 0.15rem;
+}
+
+ol.index .when { margin: 0 0 0.2rem; }
+
+ol.index .name {
+  display: block;
+  font-size: 1.22rem;
+  line-height: 1.28;
+  margin-bottom: 0.35rem;
+}
+
+ol.index a:hover .name,
+ol.index a:focus-visible .name { text-decoration: underline; }
+
+ol.index .blurb {
+  display: block;
+  color: var(--muted);
+  font-size: 0.98rem;
+}
+
+@media (max-width: 640px) {
+  .wrap { padding-top: 2.25rem; }
+
+  ol.index a { grid-template-columns: 1.8rem 1fr; gap: 0.45rem 0.65rem; }
+
+  ol.index .name { font-size: 1.08rem; }
+
+  .actions a { flex: 1 1 auto; text-align: center; }
+}

@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trade Exception Triage Desk · Yasir Bhura</title>
+<meta name="author" content="Yasir Bhura">
+<meta name="description" content="Working prototype that screens trades, flags settlement exceptions, prioritizes them and explains why. Synthetic sample data.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F3F2EE;--paper:#FFFFFF;--ink:#0B0B0C;--ink2:#3A3A3F;--mut:#8B8A86;--rule:#E3E1DB;--rule2:#CFCCC4;--sig:#FF4F1A;--sig2:#FFE6DC;--crit:#E5242A;--high:#FF8A00;--med:#E6B800;--low:#7A8A99;--ok:#13A36A;--blue:#2051FF;--mono:'JetBrains Mono',ui-monospace,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:'Space Grotesk',system-ui,sans-serif;-webkit-font-smoothing:antialiased;font-size:14px}
+body::before{content:"";position:fixed;inset:0;background-image:linear-gradient(var(--rule) 1px,transparent 1px),linear-gradient(90deg,var(--rule) 1px,transparent 1px);background-size:32px 32px;opacity:.35;pointer-events:none;z-index:-1}
+.top{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;padding:18px 28px;border-bottom:1.5px solid var(--ink);background:var(--paper)}
+.brand{display:flex;align-items:center;gap:14px}
+.mark{width:36px;height:36px;border:2px solid var(--ink);display:grid;place-items:center;font-family:var(--mono);font-weight:600;font-size:13px;position:relative;background:var(--sig);color:#fff;border-color:var(--sig)}
+.brand h1{font-size:21px;font-weight:700;letter-spacing:-.02em}
+.brand small{display:block;font-family:var(--mono);font-size:10.5px;color:var(--mut);letter-spacing:.08em;text-transform:uppercase;margin-top:2px}
+.meta{display:flex;gap:22px;align-items:center;font-family:var(--mono);font-size:11px;color:var(--ink2);flex-wrap:wrap}
+.meta b{color:var(--ink);font-weight:600}
+.pill{border:1px solid var(--ink);padding:4px 9px;border-radius:999px;font-family:var(--mono);font-size:10.5px;letter-spacing:.06em}
+.pill.syn{background:var(--ink);color:#fff}
+.layout{display:grid;grid-template-columns:300px 1fr;min-height:calc(100vh - 74px)}
+aside.ctl{border-right:1.5px solid var(--ink);background:var(--paper);padding:20px 20px 28px;display:flex;flex-direction:column;gap:22px}
+.blk h3{font-family:var(--mono);font-size:10.5px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);margin-bottom:10px;display:flex;justify-content:space-between}
+.batches{display:flex;flex-direction:column;gap:6px}
+.batch{all:unset;cursor:pointer;border:1px solid var(--rule2);padding:10px 12px;display:block;transition:all .15s;background:var(--paper)}
+.batch:hover{border-color:var(--ink)}
+.batch.on{border-color:var(--ink);background:var(--ink);color:#fff}
+.batch b{font-weight:600;font-size:13.5px;display:block}
+.batch span{font-family:var(--mono);font-size:10.5px;opacity:.7}
+.drop{border:1.5px dashed var(--rule2);padding:14px;text-align:center;font-size:12.5px;color:var(--ink2);cursor:pointer;transition:all .15s;display:block}
+.drop:hover,.drop.over{border-color:var(--sig);background:var(--sig2);color:var(--ink)}
+.drop b{color:var(--sig)}
+.lnk{all:unset;cursor:pointer;font-family:var(--mono);font-size:11px;color:var(--blue);text-decoration:underline;margin-top:8px;display:inline-block}
+.clock{font-family:var(--mono);font-size:30px;font-weight:600;letter-spacing:-.02em}
+.clock small{font-size:12px;color:var(--mut);font-weight:400;margin-left:6px}
+input[type=range]{width:100%;accent-color:var(--sig);margin-top:8px}
+.ticks{display:flex;justify-content:space-between;font-family:var(--mono);font-size:10px;color:var(--mut);margin-top:2px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{all:unset;cursor:pointer;font-family:var(--mono);font-size:11px;border:1px solid var(--rule2);padding:5px 9px;transition:all .12s;display:inline-flex;gap:6px;align-items:center}
+.chip:hover{border-color:var(--ink)}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.chip i{width:8px;height:8px;border-radius:50%;display:inline-block}
+.search{width:100%;font:inherit;font-size:13px;border:1px solid var(--rule2);padding:9px 11px;background:var(--paper);outline:none}
+.search:focus{border-color:var(--ink)}
+.legend-rules{font-size:12px;color:var(--ink2);line-height:1.55}
+.legend-rules div{display:grid;grid-template-columns:34px 1fr;gap:6px;padding:3px 0;border-bottom:1px dotted var(--rule2)}
+.legend-rules code{font-family:var(--mono);font-size:10.5px;color:var(--mut)}
+main{padding:22px 26px 40px;min-width:0}
+.kpis{display:grid;grid-template-columns:repeat(6,1fr);border:1.5px solid var(--ink);background:var(--paper);margin-bottom:18px}
+.k{padding:14px 16px;border-right:1px solid var(--rule)}
+.k:last-child{border-right:none}
+.k .l{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
+.k .v{font-size:30px;font-weight:600;letter-spacing:-.03em;margin-top:4px;font-variant-numeric:tabular-nums}
+.k .s{font-family:var(--mono);font-size:10.5px;color:var(--ink2);margin-top:2px}
+.k.alert .v{color:var(--crit)}
+.row2{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:14px;margin-bottom:18px}
+.card{background:var(--paper);border:1px solid var(--rule2);padding:14px 16px;min-width:0}
+.card h4{font-size:13.5px;font-weight:600;display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+.card h4.stack{display:block;line-height:1.3}.card h4.stack span{display:block;margin-top:2px}
+.card h4 span{font-family:var(--mono);font-size:10.5px;color:var(--mut);font-weight:400}
+.qhead{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:10px;gap:12px;flex-wrap:wrap}
+.qhead h2{font-size:22px;font-weight:700;letter-spacing:-.02em}
+.qhead p{font-family:var(--mono);font-size:11px;color:var(--mut)}
+.split{display:grid;grid-template-columns:minmax(0,1fr) 410px;gap:14px;align-items:start}
+.queue{background:var(--paper);border:1.5px solid var(--ink)}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{font-family:var(--mono);font-weight:500;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);text-align:left;padding:9px 8px;border-bottom:1.5px solid var(--ink);background:var(--paper);position:sticky;top:0;white-space:nowrap}
+td{padding:9px 8px;border-bottom:1px solid var(--rule);font-size:13px;white-space:nowrap}
+tr.q{cursor:pointer;transition:background .12s}
+tr.q:hover{background:#FAF9F6}
+tr.q.sel{background:var(--sig2);box-shadow:inset 3px 0 0 var(--sig)}
+td.num{text-align:right;font-family:var(--mono);font-size:12.5px}
+th.num{text-align:right}
+.tid{font-family:var(--mono);font-size:12px;font-weight:500}
+.sev{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:10.5px;font-weight:600;letter-spacing:.06em;padding:3px 7px;border:1px solid}
+.sev.c{color:var(--crit);border-color:var(--crit);background:#FDECEC}.sev.h{color:#B35F00;border-color:var(--high);background:#FFF3E0}.sev.m{color:#7A6200;border-color:var(--med);background:#FFF9DB}.sev.l{color:var(--low);border-color:var(--rule2)}
+.score{display:flex;align-items:center;gap:8px}
+.score .bar{width:54px;height:6px;background:var(--rule);position:relative}
+.score .bar i{position:absolute;left:0;top:0;bottom:0;background:var(--ink)}
+.cd{font-family:var(--mono);font-size:12px}
+.cd.late{color:#fff;background:var(--crit);padding:2px 6px}
+.cd.soon{color:var(--crit);font-weight:600}
+.rulez{display:flex;gap:4px}
+.rulez span{font-family:var(--mono);font-size:10px;border:1px solid var(--rule2);padding:1px 5px;color:var(--ink2)}
+.team{font-size:12px;color:var(--ink2);white-space:normal;min-width:84px}
+.qwrap{max-height:640px;overflow:auto}
+.detail{background:var(--paper);border:1.5px solid var(--ink);position:sticky;top:14px;max-height:calc(100vh - 28px);overflow:auto}
+.dh{padding:16px 18px;border-bottom:1.5px solid var(--ink);background:var(--ink);color:#fff}
+.dh .t{font-family:var(--mono);font-size:11px;opacity:.65;letter-spacing:.08em}
+.dh h3{font-size:22px;font-weight:700;letter-spacing:-.02em;margin-top:4px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.dh p{font-size:12.5px;opacity:.8;margin-top:4px}
+.ds{padding:14px 18px;border-bottom:1px solid var(--rule)}
+.ds h5{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);font-weight:500;margin-bottom:8px}
+.cmp{table-layout:fixed}.cmp td{white-space:normal;word-break:break-word;padding:6px 6px;font-size:12.5px;border-bottom:1px dotted var(--rule2)}
+.cmp td:first-child{color:var(--mut);font-family:var(--mono);font-size:11px}
+.cmp td.v{font-family:var(--mono);font-size:12px}
+.cmp tr.diff td.v{color:var(--crit);font-weight:600}
+.cmp tr.diff td:last-child::after{content:" ≠";color:var(--crit)}
+.why{display:flex;flex-direction:column;gap:8px}
+.why div{border-left:3px solid var(--ink);padding:6px 10px;background:#FAF9F6;font-size:12.8px;line-height:1.5}
+.why div b{font-family:var(--mono);font-size:11px;margin-right:6px}
+.why div.c{border-color:var(--crit)}.why div.h{border-color:var(--high)}.why div.m{border-color:var(--med)}.why div.l{border-color:var(--low)}
+.math{font-family:var(--mono);font-size:11.5px;color:var(--ink2);background:#FAF9F6;padding:10px;line-height:1.7;border:1px solid var(--rule)}
+.math b{color:var(--ink)}
+.act{display:flex;flex-direction:column;gap:6px}
+.act div{display:grid;grid-template-columns:22px 1fr;font-size:13px;line-height:1.45}
+.act div span{font-family:var(--mono);font-size:11px;color:var(--sig);font-weight:600}
+.note{font-family:var(--mono);font-size:11.5px;line-height:1.6;white-space:pre-wrap;background:#0B0B0C;color:#EDEDED;padding:12px;border-left:3px solid var(--sig)}
+.btn{all:unset;cursor:pointer;font-family:var(--mono);font-size:11px;border:1px solid var(--ink);padding:6px 10px;margin-top:8px;display:inline-block;transition:all .12s}
+.btn:hover{background:var(--ink);color:#fff}
+.tl{position:relative;padding-left:16px}
+.tl div{position:relative;font-size:12px;padding:3px 0 7px;color:var(--ink2)}
+.tl div::before{content:"";position:absolute;left:-13px;top:8px;width:7px;height:7px;background:var(--ink);border-radius:50%}
+.tl::before{content:"";position:absolute;left:6px;top:8px;bottom:10px;width:1px;background:var(--rule2)}
+.tl b{font-family:var(--mono);font-size:11px;color:var(--ink);margin-right:6px}
+.empty{padding:40px 20px;text-align:center;color:var(--mut);font-size:13px}
+svg text{font-family:var(--mono);font-size:10px;fill:var(--mut)}
+footer{margin-top:22px;padding-top:14px;border-top:1.5px solid var(--ink);display:grid;grid-template-columns:repeat(3,1fr);gap:24px;font-size:12px;color:var(--ink2);line-height:1.6}
+footer h6{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);font-weight:500;margin-bottom:4px}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--ink);color:#fff;font-family:var(--mono);font-size:12px;padding:10px 16px;transition:transform .25s;z-index:99}
+#toast.show{transform:translateX(-50%) translateY(0)}
+.flash{animation:fl .6s ease}
+@keyframes fl{0%{background:var(--sig2)}100%{background:transparent}}
+@media(min-width:1251px) and (max-width:1640px){.split{grid-template-columns:1fr}.detail{position:static;max-height:none}}
+@media(max-width:1250px){.split{grid-template-columns:1fr}.detail{position:static;max-height:none}.row2{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:640px){
+ .qwrap{overflow:visible;max-height:none}
+ .qwrap table,.qwrap tbody{display:block;width:100%}
+ .qwrap thead{display:none}
+ .qwrap tr.q{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:5px 12px;align-items:center;padding:11px 10px;border-bottom:1px solid var(--rule)}
+ .qwrap tr.q td{display:block;padding:0;border:0;white-space:normal}
+ .qwrap tr.q td:nth-child(1){grid-column:1;grid-row:1}
+ .qwrap tr.q td:nth-child(4){grid-column:2;grid-row:1;justify-self:end}
+ .qwrap tr.q td:nth-child(6){grid-column:3;grid-row:1;justify-self:end}
+ .qwrap tr.q td:nth-child(2){grid-column:1/3;grid-row:2}
+ .qwrap tr.q td:nth-child(3){grid-column:3;grid-row:2;justify-self:end;align-self:start;font-weight:600}
+ .qwrap tr.q td:nth-child(5){grid-column:1/3;grid-row:3;font-size:11.5px;color:var(--mut)}
+ .qwrap tr.q td:nth-child(5)::before{content:"Priority ";font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase}
+ .qwrap tr.q td:nth-child(7){grid-column:3;grid-row:3;justify-self:end;font-size:11.5px}
+ .qwrap .rulez{display:inline-flex;margin-left:6px;margin-top:0!important;vertical-align:middle}
+}
+@media(max-width:860px){.layout{grid-template-columns:1fr}aside.ctl{border-right:none;border-bottom:1.5px solid var(--ink)}footer{grid-template-columns:1fr}}
+</style></head><body>
+<div class="top">
+ <div class="brand"><div class="mark">TX</div><div><h1>Trade Exception Triage Desk</h1><small>Screen · prioritize · explain · route</small></div></div>
+ <div class="meta"><span>Business date <b id="bdate"></b></span><span>Rules engine <b>v1.3 · 10 checks</b></span><span>Built by <b>Yasir Bhura</b></span><span class="pill syn">SYNTHETIC SAMPLE TRADES</span></div>
+</div>
+<div class="layout">
+<aside class="ctl">
+ <div class="blk"><h3>1 · Load a trade batch</h3><div class="batches" id="batches"></div>
+  <label class="drop" id="drop" style="margin-top:8px"><input type="file" id="file" accept=".csv" hidden><b>Upload CSV</b> or drop it here<br><span style="font-family:var(--mono);font-size:10.5px;color:var(--mut)">same columns as the sample file</span></label>
+  <button class="lnk" id="dl">↓ download this batch as a CSV template</button></div>
+ <div class="blk"><h3>2 · As-of time <span>ET</span></h3><div class="clock" id="clock"></div><input type="range" id="t" min="480" max="1080" step="5"><div class="ticks"><span>8a</span><span>10a</span><span>12p</span><span>2p</span><span>4p</span><span>6p</span></div></div>
+ <div class="blk"><h3>3 · Filter the queue</h3>
+  <div class="chips" id="fsev" style="margin-bottom:8px"></div>
+  <div class="chips" id="fteam" style="margin-bottom:8px"></div>
+  <input class="search" id="q" placeholder="Search trade, client, ISIN, counterparty"></div>
+ <div class="blk"><h3>Checks in the rules engine</h3><div class="legend-rules" id="rl"></div></div>
+</aside>
+<main>
+ <section class="kpis" id="kpis"></section>
+ <section class="row2">
+  <div class="card"><h4 class="stack">Priority vs time to cutoff <span>one dot per exception · size = notional</span></h4><svg id="tlv" width="100%" height="150"></svg></div>
+  <div class="card"><h4>Exceptions by check <span>count</span></h4><div id="byrule"></div></div>
+  <div class="card"><h4>Routing load <span>open items · $ at risk</span></h4><div id="byteam"></div></div>
+ </section>
+ <div class="qhead"><div><h2>Priority queue</h2><p id="qsub"></p></div><p>Click any row for the full explanation, the fix and a ready-to-send escalation note</p></div>
+ <section class="split">
+  <div class="queue"><div class="qwrap"><table><thead><tr><th>Trade</th><th>Client / product</th><th class="num">Notional</th><th>Severity · checks</th><th>Priority</th><th>Cutoff in</th><th>Route to</th></tr></thead><tbody id="tb"></tbody></table></div></div>
+  <div class="detail" id="detail"></div>
+ </section>
+ <footer>
+  <div><h6>What this is</h6>A working prototype of an operations exception queue. It screens a day's trades against 10 settlement and control checks, scores each exception on severity, dollars and time to cutoff, then explains the call in plain English and drafts the escalation. Inspired by my Goldman Sachs Financial Operations program work (Dec 2026). An independent portfolio project, not affiliated with or endorsed by Goldman Sachs.</div>
+  <div><h6>How priority is scored</h6><code style="font-family:var(--mono);font-size:11px">priority = severity × size × urgency</code>. Severity is the worst check fired (critical 1.0 · high 0.7 · medium 0.45 · low 0.2). Size = log-scaled notional (0.4–1.0). Urgency rises from 0.5 to 1.0 as the cutoff approaches and stays at 1.0 once it has passed. Scaled 0–100.</div>
+  <div><h6>Data &amp; limits</h6>Built on synthetic sample trades generated in the browser; clients, accounts, ISINs and counterparties are fictional. Cutoff times are illustrative. Nothing leaves your browser, including uploaded files. © 2026 Yasir Bhura.</div>
+ </footer>
+</main></div>
+<div id="toast"></div>
+<script>
+const $=s=>document.querySelector(s);
+function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const RULES={
+ SSI:{id:'R1',name:'Settlement instructions changed <48h',sev:'c',team:'Payments Control'},
+ SAN:{id:'R2',name:'Sanctions / KYC screen',sev:'c',team:'Compliance'},
+ CASH:{id:'R3',name:'Insufficient cash or margin',sev:'h',team:'Treasury'},
+ PX:{id:'R4',name:'Price break vs confirmation',sev:'h',team:'Middle Office'},
+ QTY:{id:'R5',name:'Quantity break vs confirmation',sev:'h',team:'Middle Office'},
+ SD:{id:'R6',name:'Settlement date mismatch',sev:'m',team:'Settlements'},
+ LIM:{id:'R7',name:'Above client limit, needs 4‑eyes',sev:'m',team:'Risk'},
+ DUP:{id:'R8',name:'Possible duplicate booking',sev:'m',team:'Middle Office'},
+ UNC:{id:'R9',name:'Counterparty unconfirmed >24h',sev:'l',team:'Settlements'},
+ ACC:{id:'R10',name:'Account / custodian mismatch',sev:'h',team:'Settlements'}};
+const ORDER=['SSI','SAN','CASH','PX','QTY','ACC','SD','LIM','DUP','UNC'];
+const SEVW={c:1,h:.7,m:.45,l:.2},SEVN={c:'CRITICAL',h:'HIGH',m:'MEDIUM',l:'LOW'};
+const CUTP={'US Large-cap equity':945,'ADR':930,'ETF':930,'US Treasury note':900,'Muni bond':840,'IG corporate bond':870,'EUR/USD spot':660,'GBP/USD forward':690,'USD/JPY spot':600,'Outgoing wire':960,'Capital call payment':900,'Trust distribution':780};
+const cutOf=t=>CUTP[t.product]||930;
+const BATCHES=[
+ {key:'d1',label:'Mon Dec 7, 2026',sub:'Normal day · 140 trades',n:140,seed:7,ex:.17,date:'Mon Dec 7, 2026'},
+ {key:'d2',label:'Wed Dec 30, 2026',sub:'Year-end peak · 220 trades',n:220,seed:30,ex:.22,date:'Wed Dec 30, 2026'},
+ {key:'d3',label:'Fri Dec 11, 2026',sub:'Market stress · 180 trades',n:180,seed:11,ex:.3,date:'Fri Dec 11, 2026'}];
+const CLIENTS=['Harbor Family Office','Aldine Trust 2014','Kestrel Holdings LLC','M. & R. Okafor Foundation','Pinecrest Partners','Valmont Family Trust','Northgate Capital FO','Sorensen Charitable Trust','Lumen Ridge Holdings','Calder Estate Trust','Whitlock Private LP','Ostrava Family Office'];
+const CPTY=['Brightwater Securities','Meridian Clearing','Halvard Bank','Crescent Prime','Tillman & Rowe','Ironbridge Markets','Saltmarsh Capital'];
+const CUST=['Custodian A','Custodian B','Custodian C'];
+const PROD={Equity:['US Large-cap equity','ADR','ETF'],'Fixed Income':['US Treasury note','Muni bond','IG corporate bond'],FX:['EUR/USD spot','GBP/USD forward','USD/JPY spot'],Wire:['Outgoing wire','Capital call payment','Trust distribution']};
+let ST={batch:'d1',trades:[],now:855,sev:'all',team:'all',q:'',sel:null,date:''};
+function gen(b){const r=rng(b.seed*997);const P=(a)=>a[Math.floor(r()*a.length)];const out=[];
+ for(let i=0;i<b.n;i++){const asset=r()<.38?'Equity':r()<.5?'Fixed Income':r()<.55?'FX':'Wire';
+  const notional=Math.round(Math.exp(11+r()*4.7)/1000)*1000;const qty=asset==='Wire'?1:Math.round(notional/(asset==='Equity'?r()*300+40:asset==='FX'?1:r()*30+95))*(asset==='FX'?1:1);
+  const price=asset==='Wire'?notional:asset==='FX'?+(1+r()*.4).toFixed(4):+(notional/qty).toFixed(4);const client=P(CLIENTS);const cust=P(CUST);
+  const t={id:'TX-'+(b.seed*10000+4100+i),client,asset,product:P(PROD[asset]),isin:asset==='Wire'?'—':'US'+Math.floor(r()*9e8+1e8)+Math.floor(r()*90+10),side:r()<.5?'BUY':'SELL',
+   cpty:P(CPTY),notional,qty,bk_price:price,cf_price:price,bk_qty:qty,cf_qty:qty,bk_sd:'T+1',cf_sd:'T+1',bk_acct:cust+' ·'+Math.floor(r()*9000+1000),cf_acct:null,
+   ssi_changed_h:null,kyc:'Current',screen:'Clear',cash_cover:+(1.1+r()*2).toFixed(2),limit:[5e6,1e7,2.5e7,5e7][Math.floor(r()*4)],confirmed_h:r()<.9?0:Math.round(r()*20),booked:Math.round(480+r()*360)};
+  t.cf_acct=t.bk_acct;
+  if(r()<b.ex){const k=r();
+   if(k<.08){t.ssi_changed_h=Math.round(r()*40+2)}
+   else if(k<.14){t.screen='Potential match'}
+   else if(k<.22){t.kyc='Expired'}
+   else if(k<.36){t.cash_cover=+(r()*.8+.2).toFixed(2)}
+   else if(k<.52){t.cf_price=+(t.bk_price*(1+(r()<.5?-1:1)*(r()*.006+.0008))).toFixed(4)}
+   else if(k<.62){t.cf_qty=Math.round(t.bk_qty*(r()<.5?.9:1.1))}
+   else if(k<.72){t.cf_sd='T+2'}
+   else if(k<.80){t.cf_acct=P(CUST)+' ·'+Math.floor(r()*9000+1000)}
+   else if(k<.90){t.confirmed_h=Math.round(26+r()*30)}
+   else {t.limit=5e6;t.notional=Math.round(t.limit*(1.1+r()*.6)/1000)*1000}
+   if(r()<.18){t.cash_cover=+(r()*.8+.3).toFixed(2)}}
+  out.push(t)}
+ // duplicates
+ const nd=Math.round(b.n*.02)+1;for(let j=0;j<nd;j++){const s=out[Math.floor(r()*out.length)];const d={...s,id:'TX-'+(b.seed*10000+8800+j),booked:s.booked+Math.round(r()*20+2)};out.push(d)}
+ return out}
+function screen(t,all){const f=[];
+ if(t.ssi_changed_h!=null&&t.ssi_changed_h<48)f.push(['SSI',`Payee bank instructions for ${t.client} were changed ${t.ssi_changed_h} h ago. A change this close to a payment is the most common pattern in payment fraud, so funds must not move until the change is verified by call-back to a number already on file.`]);
+ if(t.screen!=='Clear')f.push(['SAN',`Counterparty or beneficiary returned a potential sanctions match. Settlement is blocked by policy until Compliance clears or confirms the hit.`]);
+ if(t.kyc!=='Current')f.push(['SAN',`Client KYC review is ${t.kyc.toLowerCase()}. Activity can be held until the refresh is complete.`]);
+ if(t.cash_cover<1)f.push(['CASH',`Available cash covers only ${(t.cash_cover*100).toFixed(0)}% of the settlement amount (short ${fmt$(t.notional*(1-t.cash_cover))}). Without funding the trade fails and may incur claims or buy-in costs.`]);
+ if(Math.abs(t.cf_price-t.bk_price)/t.bk_price>.0005)f.push(['PX',`Booked price ${t.bk_price} vs counterparty confirmation ${t.cf_price}: a ${((t.cf_price/t.bk_price-1)*1e4).toFixed(1)} bp break worth about ${fmt$(Math.abs(t.cf_price-t.bk_price)*t.bk_qty)}. Tolerance is 5 bp.`]);
+ if(t.cf_qty!==t.bk_qty)f.push(['QTY',`Booked quantity ${t.bk_qty.toLocaleString()} vs confirmed ${t.cf_qty.toLocaleString()}. One side has the wrong size, so the trade cannot match.`]);
+ if(t.cf_acct!==t.bk_acct)f.push(['ACC',`Delivery account on the confirmation (${t.cf_acct}) does not match the booked account (${t.bk_acct}). Securities would settle to the wrong place.`]);
+ if(t.cf_sd!==t.bk_sd)f.push(['SD',`Booked to settle ${t.bk_sd} but the counterparty confirmed ${t.cf_sd}. U.S. equities and most bonds settle T+1, so the confirmation is likely wrong.`]);
+ if(t.notional>t.limit)f.push(['LIM',`Notional ${fmt$(t.notional)} exceeds the client's ${fmt$(t.limit)} single-trade limit by ${((t.notional/t.limit-1)*100).toFixed(0)}%. It needs a second approver before release.`]);
+ if(t.confirmed_h>24)f.push(['UNC',`No counterparty affirmation after ${t.confirmed_h} h. Unaffirmed trades are the leading cause of settlement fails.`]);
+ const dup=all.find(o=>o!==t&&o.client===t.client&&o.isin===t.isin&&o.notional===t.notional&&o.side===t.side&&Math.abs(o.booked-t.booked)<60&&o.id<t.id);
+ if(dup)f.push(['DUP',`Matches ${dup.id} on client, instrument, side and notional, booked ${Math.abs(t.booked-dup.booked)} min apart. Confirm with the client or trader before both settle.`]);
+ return f}
+const fmt$=v=>v>=1e6?'$'+(v/1e6).toFixed(v>=1e7?1:2)+'M':v>=1e3?'$'+(v/1e3).toFixed(0)+'k':'$'+Math.round(v);
+const hm=m=>{const h=Math.floor(m/60),mm=Math.round(m%60);const ap=h>=12?'PM':'AM';const h12=((h+11)%12)+1;return`${h12}:${String(mm).padStart(2,'0')} ${ap}`};
+function evalAll(){return ST.trades.map(t=>{const f=screen(t,ST.trades);if(!f.length)return null;const worst=f.map(x=>RULES[x[0]].sev).sort((a,b)=>SEVW[b]-SEVW[a])[0];
+ const size=Math.min(1,Math.max(.4,(Math.log10(t.notional)-4)/3.5));const mins=cutOf(t)-ST.now;const urg=mins<=0?1:Math.min(1,Math.max(.5,1-mins/600*.5));
+ const pr=Math.round(SEVW[worst]*size*urg*100);const team=RULES[f.map(x=>x[0]).sort((a,b)=>ORDER.indexOf(a)-ORDER.indexOf(b))[0]].team;
+ return{t,f,worst,size,urg,mins,pr,team}}).filter(Boolean).sort((a,b)=>b.pr-a.pr||a.mins-b.mins)}
+function load(key){const b=BATCHES.find(x=>x.key===key);ST.batch=key;ST.trades=gen(b);ST.date=b.date;ST.sel=null;render()}
+function render(){$('#bdate').textContent=ST.date;$('#clock').innerHTML=hm(ST.now)+'<small>ET</small>';$('#t').value=ST.now;
+ $('#batches').innerHTML=BATCHES.map(b=>`<button class="batch ${ST.batch===b.key?'on':''}" data-k="${b.key}"><b>${b.label}</b><span>${b.sub}</span></button>`).join('')+(ST.batch==='upload'?`<button class="batch on"><b>Uploaded file</b><span>${ST.trades.length} trades</span></button>`:'');
+ document.querySelectorAll('.batch[data-k]').forEach(x=>x.onclick=()=>load(x.dataset.k));
+ const ex=evalAll();
+ const sevs=[['all','All',null],['c','Critical','var(--crit)'],['h','High','var(--high)'],['m','Medium','var(--med)'],['l','Low','var(--low)']];
+ $('#fsev').innerHTML=sevs.map(([k,l,c])=>`<button class="chip ${ST.sev===k?'on':''}" data-k="${k}">${c?`<i style="background:${c}"></i>`:''}${l} ${k==='all'?ex.length:ex.filter(e=>e.worst===k).length}</button>`).join('');
+ document.querySelectorAll('#fsev .chip').forEach(x=>x.onclick=()=>{ST.sev=x.dataset.k;render()});
+ const teams=['all',...new Set(Object.values(RULES).map(r=>r.team))];
+ $('#fteam').innerHTML=teams.map(k=>`<button class="chip ${ST.team===k?'on':''}" data-k="${k}">${k==='all'?'All teams':k}</button>`).join('');
+ document.querySelectorAll('#fteam .chip').forEach(x=>x.onclick=()=>{ST.team=x.dataset.k;render()});
+ $('#rl').innerHTML=ORDER.map(k=>`<div><code>${RULES[k].id}</code><span>${RULES[k].name}</span></div>`).join('');
+ const tot=ST.trades.reduce((s,t)=>s+t.notional,0),atr=ex.reduce((s,e)=>s+e.t.notional,0);const late=ex.filter(e=>e.mins<=0).length,soon=ex.filter(e=>e.mins>0&&e.mins<=60).length;
+ $('#kpis').innerHTML=[['Trades screened',ST.trades.length,fmt$(tot)+' notional'],['Exceptions',ex.length,(ex.length/ST.trades.length*100).toFixed(1)+'% of trades'],['Straight-through',((1-ex.length/ST.trades.length)*100).toFixed(1)+'%','no touch needed'],['Critical',ex.filter(e=>e.worst==='c').length,'payments & compliance holds',true],['Past / near cutoff',`${late} / ${soon}`,'passed · within 60 min',late>0],['$ at risk',fmt$(atr),'notional with an open exception']]
+  .map(([l,v,s,a])=>`<div class="k ${a?'alert':''}"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join('');
+ // by rule
+ const cnt={};ex.forEach(e=>[...new Set(e.f.map(x=>x[0]))].forEach(k=>cnt[k]=(cnt[k]||0)+1));const mx=Math.max(1,...Object.values(cnt));
+ $('#byrule').innerHTML=ORDER.filter(k=>cnt[k]).sort((a,b)=>cnt[b]-cnt[a]).slice(0,7).map(k=>`<div style="display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr) 26px;gap:8px;align-items:center;font-size:12px;margin:5px 0"><span style="line-height:1.25" title="${RULES[k].name}"><b style="font-family:var(--mono);font-size:10px;color:var(--mut);margin-right:5px">${RULES[k].id}</b>${RULES[k].name}</span><span style="height:9px;background:var(--rule);position:relative"><i style="position:absolute;left:0;top:0;bottom:0;width:${cnt[k]/mx*100}%;background:${RULES[k].sev==='c'?'var(--crit)':RULES[k].sev==='h'?'var(--high)':RULES[k].sev==='m'?'var(--med)':'var(--low)'}"></i></span><span style="font-family:var(--mono);text-align:right">${cnt[k]}</span></div>`).join('');
+ const bt={};ex.forEach(e=>{bt[e.team]=bt[e.team]||{n:0,v:0,c:0};bt[e.team].n++;bt[e.team].v+=e.t.notional;if(e.worst==='c')bt[e.team].c++});const mt=Math.max(1,...Object.values(bt).map(x=>x.n));
+ $('#byteam').innerHTML=Object.entries(bt).sort((a,b)=>b[1].n-a[1].n).map(([k,v])=>`<div style="display:grid;grid-template-columns:104px minmax(0,1fr) auto;gap:8px;align-items:center;font-size:12px;margin:6px 0"><span>${k}</span><span style="display:flex;gap:2px;overflow:hidden">${Array.from({length:v.n},(_,i)=>`<i style="width:${Math.max(3,Math.min(10,120/mt))}px;height:12px;background:${i<v.c?'var(--crit)':'var(--ink)'};display:inline-block"></i>`).join('')}</span><span style="font-family:var(--mono);text-align:right;white-space:nowrap">${v.n} · ${fmt$(v.v)}</span></div>`).join('');
+ timeline(ex);
+ let rows=ex.filter(e=>(ST.sev==='all'||e.worst===ST.sev)&&(ST.team==='all'||e.team===ST.team));
+ if(ST.q){const q=ST.q.toLowerCase();rows=rows.filter(e=>[e.t.id,e.t.client,e.t.isin,e.t.cpty,e.t.product].join(' ').toLowerCase().includes(q))}
+ $('#qsub').textContent=`${rows.length} of ${ex.length} exceptions shown · sorted by priority, then time to cutoff · as of ${hm(ST.now)} ET`;
+ $('#tb').innerHTML=rows.length?rows.map((e,i)=>{const cd=e.mins<=0?`<span class="cd late">PASSED ${Math.abs(e.mins)}m</span>`:e.mins<=60?`<span class="cd soon">${e.mins}m</span>`:`<span class="cd">${Math.floor(e.mins/60)}h ${e.mins%60}m</span>`;
+  return`<tr class="q ${ST.sel===e.t.id?'sel':''}" data-id="${e.t.id}"><td><span class="tid">${e.t.id}</span><div style="font-family:var(--mono);font-size:10.5px;color:var(--mut)">${e.t.side} · ${e.t.asset}</div></td><td><div style="font-weight:500">${e.t.client}</div><div style="font-size:11.5px;color:var(--mut)">${e.t.product}</div></td><td class="num">${fmt$(e.t.notional)}</td><td><span class="sev ${e.worst}">${SEVN[e.worst]}</span><div class="rulez" style="margin-top:4px">${[...new Set(e.f.map(x=>RULES[x[0]].id))].map(r=>`<span>${r}</span>`).join('')}</div></td><td><div class="score"><b style="font-family:var(--mono);width:22px">${e.pr}</b><span class="bar"><i style="width:${e.pr}%;background:${e.worst==='c'?'var(--crit)':'var(--ink)'}"></i></span></div></td><td>${cd}</td><td class="team">${e.team}</td></tr>`}).join(''):`<tr><td colspan="7" class="empty">No exceptions match these filters. Everything else in this batch passed all 10 checks.</td></tr>`;
+ document.querySelectorAll('tr.q').forEach(tr=>tr.onclick=()=>{ST.sel=tr.dataset.id;render()});
+ if(!ST.sel&&rows.length)ST.sel=rows[0].t.id;const cur=ex.find(e=>e.t.id===ST.sel)||rows[0];detail(cur);
+ if(cur)document.querySelectorAll('tr.q').forEach(tr=>tr.classList.toggle('sel',tr.dataset.id===cur.t.id))}
+function timeline(ex){const svg=$('#tlv');const w=svg.clientWidth||520,h=150;svg.setAttribute('viewBox',`0 0 ${w} ${h}`);const m={l:28,r:10,t:14,b:22};
+ const lo=-300,hi=420;const sx=v=>m.l+(Math.max(lo,Math.min(hi,v))-lo)/(hi-lo)*(w-m.l-m.r);const sy=v=>m.t+(1-v/100)*(h-m.t-m.b);let s='';
+ s+=`<rect x="${sx(lo)}" y="${m.t}" width="${sx(0)-sx(lo)}" height="${h-m.t-m.b}" fill="#FDECEC"/>`;
+ [0,25,50,75,100].forEach(v=>{s+=`<line x1="${m.l}" x2="${w-m.r}" y1="${sy(v)}" y2="${sy(v)}" stroke="#E3E1DB"/><text x="${m.l-6}" y="${sy(v)+3}" text-anchor="end">${v}</text>`});
+ [-300,-180,-60,60,180,300,420].forEach(v=>{s+=`<text x="${sx(v)}" y="${h-6}" text-anchor="middle">${v>0?'+':''}${(v/60).toFixed(0)}h</text>`});
+ s+=`<text x="${sx(lo)+4}" y="${m.t+10}" style="fill:#E5242A;font-weight:600">CUTOFF PASSED</text>`;
+ ex.slice().reverse().forEach(e=>{const r=2.5+e.size*5;const col=e.worst==='c'?'#E5242A':e.worst==='h'?'#FF8A00':e.worst==='m'?'#E6B800':'#7A8A99';const sel=e.t.id===ST.sel;
+  s+=`<circle cx="${sx(e.mins)}" cy="${sy(e.pr)}" r="${sel?r+3:r}" fill="${col}" fill-opacity="${sel?1:.7}" stroke="${sel?'#0B0B0C':'#fff'}" stroke-width="${sel?2:1}" style="cursor:pointer" data-id="${e.t.id}"><title>${e.t.id} · ${SEVN[e.worst]} · priority ${e.pr} · ${e.mins}m to cutoff</title></circle>`});
+ s+=`<line x1="${sx(0)}" x2="${sx(0)}" y1="${m.t}" y2="${h-m.b}" stroke="#E5242A" stroke-width="1.5"/>`;svg.innerHTML=s;
+ svg.querySelectorAll('circle').forEach(c=>c.onclick=()=>{ST.sel=c.dataset.id;render()})}
+function detail(e){const d=$('#detail');if(!e){d.innerHTML='<div class="empty">Select an exception to see why it was flagged.</div>';return}
+ const t=e.t;const rows=[['Price',t.bk_price,t.cf_price],['Quantity',t.bk_qty.toLocaleString(),t.cf_qty.toLocaleString()],['Settle date',t.bk_sd,t.cf_sd],['Account',t.bk_acct,t.cf_acct],['Counterparty',t.cpty,t.confirmed_h>24?'not affirmed':t.cpty]];
+ const steps={SSI:['Freeze the payment; do not release on the new instructions','Call the client back on the number already on file (never the one in the change request)','Payments Control approves or rejects; log the outcome'],SAN:['Hold settlement; no client contact about the hit','Compliance reviews the match within the hour','Release only with a written clearance'],CASH:['Notify Treasury of the shortfall amount and currency','Request client funding or an approved overdraft before cutoff','If unfunded by cutoff −30m, prepare a partial or a fail notice'],PX:['Pull the order ticket and execution report','Agree the correct price with the counterparty','Amend the booking or ask for a corrected confirmation'],QTY:['Check the order ticket against the allocation','Agree the size with the counterparty','Amend and re-confirm'],ACC:['Verify the client account against static data','Request a corrected confirmation from the counterparty','Do not instruct the custodian until accounts match'],SD:['Confirm the settlement cycle for the instrument','Ask the counterparty to correct to the booked date','Re-affirm the trade'],LIM:['Route to a second approver with the limit breach shown','Record the approval reason','Release after approval'],DUP:['Contact the trader or client to confirm intent','Cancel the duplicate if confirmed','Note the root cause'],UNC:['Chase the counterparty for affirmation','Escalate to their ops desk if not affirmed in 2 hours','Flag the possible fail to the client team']};
+ const top=e.f.map(x=>x[0]).sort((a,b)=>ORDER.indexOf(a)-ORDER.indexOf(b))[0];
+ const note=`To: ${e.team}\nRe: ${t.id} · ${SEVN[e.worst]} · ${t.client}\n\n${t.side} ${t.product}, ${fmt$(t.notional)}, cpty ${t.cpty}.\nFlagged: ${[...new Set(e.f.map(x=>RULES[x[0]].name))].join('; ')}.\n${e.mins<=0?'Cutoff has PASSED ('+Math.abs(e.mins)+' min ago).':'Cutoff in '+e.mins+' min ('+hm(cutOf(t))+' ET).'}\nAsk: ${steps[top][0].toLowerCase()}. Please confirm ownership by reply.\n\n- Ops triage`;
+ d.innerHTML=`<div class="dh"><div class="t">${t.id} · BOOKED ${hm(t.booked)} ET · ${t.isin}</div><h3>${t.client}<span class="sev ${e.worst}">${SEVN[e.worst]}</span></h3><p>${t.side} ${t.product} · ${fmt$(t.notional)} · counterparty ${t.cpty}</p></div>
+ <div class="ds"><h5>Why it was flagged</h5><div class="why">${e.f.map(([k,txt])=>`<div class="${RULES[k].sev}"><b>${RULES[k].id}</b>${txt}</div>`).join('')}</div></div>
+ <div class="ds"><h5>Booked vs counterparty confirmation</h5><table class="cmp"><tbody>${rows.map(([l,a,b])=>`<tr class="${String(a)!==String(b)?'diff':''}"><td>${l}</td><td class="v">${a}</td><td class="v">${b}</td></tr>`).join('')}</tbody></table></div>
+ <div class="ds"><h5>Priority ${e.pr} / 100, shown in full</h5><div class="math">severity <b>${SEVW[e.worst].toFixed(2)}</b> (${SEVN[e.worst].toLowerCase()}) × size <b>${e.size.toFixed(2)}</b> (${fmt$(t.notional)}) × urgency <b>${e.urg.toFixed(2)}</b> (${e.mins<=0?'cutoff passed':e.mins+' min to '+hm(cutOf(t))+' cutoff'})<br>= <b>${(SEVW[e.worst]*e.size*e.urg).toFixed(3)}</b> → <b>${e.pr}</b></div></div>
+ <div class="ds"><h5>Recommended next steps · owner: ${e.team}</h5><div class="act">${steps[top].map((s,i)=>`<div><span>0${i+1}</span>${s}</div>`).join('')}</div></div>
+ <div class="ds"><h5>Draft escalation note</h5><div class="note" id="note">${note.replace(/</g,'&lt;')}</div><button class="btn" id="copy">⧉ Copy note</button></div>
+ <div class="ds"><h5>Audit trail</h5><div class="tl"><div><b>${hm(t.booked)}</b>Trade booked</div>${t.ssi_changed_h!=null?`<div><b>−${t.ssi_changed_h}h</b>Settlement instructions changed</div>`:''}<div><b>${hm(Math.min(ST.now,t.booked+15))}</b>Screened by rules engine · ${e.f.length} check(s) fired</div><div><b>${hm(ST.now)}</b>Queued for ${e.team} at priority ${e.pr}</div></div></div>`;
+ $('#copy').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(note);toast('Escalation note copied')}}
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1600)}
+$('#t').oninput=e=>{ST.now=+e.target.value;render()};
+$('#q').oninput=e=>{ST.q=e.target.value;render()};
+const COLS=['id','client','asset','product','isin','side','cpty','notional','bk_price','cf_price','bk_qty','cf_qty','bk_sd','cf_sd','bk_acct','cf_acct','ssi_changed_h','kyc','screen','cash_cover','limit','confirmed_h','booked'];
+$('#dl').onclick=()=>{const csv=[COLS.join(',')].concat(ST.trades.map(t=>COLS.map(c=>{const v=t[c]==null?'':String(t[c]);return /[",]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(','))).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='trade_batch_sample.csv';a.click();toast('Sample CSV downloaded')};
+function parseCSV(txt){const lines=txt.trim().split(/\r?\n/);const hd=lines[0].split(',').map(s=>s.trim());const out=[];for(let i=1;i<lines.length;i++){const cells=[];let cur='',q=false;for(const ch of lines[i]){if(ch==='"'){q=!q}else if(ch===','&&!q){cells.push(cur);cur=''}else cur+=ch}cells.push(cur);const o={};hd.forEach((h,j)=>o[h]=cells[j]);
+ ['notional','bk_price','cf_price','bk_qty','cf_qty','cash_cover','limit','confirmed_h','booked'].forEach(k=>o[k]=+o[k]);o.ssi_changed_h=o.ssi_changed_h===''||o.ssi_changed_h==null?null:+o.ssi_changed_h;out.push(o)}return out}
+function readFile(f){const r=new FileReader();r.onload=()=>{try{const tr=parseCSV(r.result);if(!tr.length||!tr[0].id)throw 0;ST.trades=tr;ST.batch='upload';ST.date='Uploaded file';ST.sel=null;render();toast(tr.length+' trades loaded and screened')}catch(e){toast('Could not read that file. Use the sample CSV columns.')}};r.readAsText(f)}
+$('#file').onchange=e=>e.target.files[0]&&readFile(e.target.files[0]);
+const dr=$('#drop');['dragover','dragenter'].forEach(ev=>dr.addEventListener(ev,e=>{e.preventDefault();dr.classList.add('over')}));['dragleave','drop'].forEach(ev=>dr.addEventListener(ev,e=>{e.preventDefault();dr.classList.remove('over')}));dr.addEventListener('drop',e=>{const f=e.dataTransfer.files[0];if(f)readFile(f)});
+addEventListener('resize',()=>timeline(evalAll()));
+const hp=new URLSearchParams(location.hash.slice(1));if(hp.get('batch'))ST.batch=hp.get('batch');if(hp.get('t'))ST.now=+hp.get('t');
+load(ST.batch);
+</script></body></html>
