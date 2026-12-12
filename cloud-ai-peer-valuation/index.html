@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cloud and AI Big Tech Peer Valuation | Yasir Bhura</title>
+<meta name="author" content="Yasir Bhura">
+<meta name="description" content="Peer valuation and margin comparison of NVIDIA, Microsoft, Amazon, Alphabet and AMD built from SEC 10-K filings.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+:root{--navy:#0F2537;--navy2:#17344d;--gold:#C59B27;--ink:#1E2A36;--mute:#64717f;--line:#E2E8EE;--bg:#F5F7FA}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.55}
+a{color:inherit}
+.hero{background:radial-gradient(1200px 400px at 85% -10%,#24496a 0%,transparent 60%),var(--navy);color:#fff;padding:56px 24px 44px;border-bottom:4px solid var(--gold)}
+.wrap{max-width:1240px;margin:0 auto}
+.kicker{color:var(--gold);font-weight:700;font-size:12px;letter-spacing:.16em;text-transform:uppercase}
+h1{font-size:clamp(28px,4.2vw,44px);line-height:1.1;margin:12px 0 14px;font-weight:800;letter-spacing:-.02em}
+.lede{color:#C9D5E1;max-width:760px;font-size:17px;margin:0 0 22px}
+.by{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;font-size:14px;color:#C9D5E1;margin-bottom:24px}
+.by strong{color:#fff;font-size:16px}
+.by a{color:#fff;text-decoration:none;border-bottom:1px solid rgba(197,155,39,.6);padding-bottom:1px}
+.by a:hover{border-color:var(--gold)}
+.btns{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 18px;border-radius:8px;font-weight:600;font-size:14px;text-decoration:none;transition:.15s}
+.btn.gold{background:var(--gold);color:var(--navy)}.btn.gold:hover{background:#d7ad35}
+.btn.ghost{border:1px solid rgba(255,255,255,.35);color:#fff}.btn.ghost:hover{background:rgba(255,255,255,.08)}
+nav.sub{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.95);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+nav.sub .wrap{display:flex;gap:22px;overflow-x:auto;padding:12px 24px;font-size:14px;font-weight:600}
+nav.sub a{text-decoration:none;color:var(--mute);white-space:nowrap}nav.sub a:hover{color:var(--navy)}
+main{padding:0 24px 60px}
+section{margin-top:40px}
+h2{font-size:24px;margin:0 0 6px;color:var(--navy);letter-spacing:-.01em}
+.sec-sub{color:var(--mute);margin:0 0 18px;font-size:15px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:28px}
+.kpi{background:#fff;border-radius:12px;padding:18px 18px 16px;box-shadow:0 6px 24px rgba(15,37,55,.08);border-top:3px solid var(--gold)}
+.kpi .v{font-size:30px;font-weight:800;color:var(--navy);letter-spacing:-.02em}
+.kpi .l{color:var(--mute);font-size:13px;margin-top:2px}
+.card{background:#fff;border-radius:12px;box-shadow:0 2px 12px rgba(15,37,55,.06);padding:22px}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
+th{background:var(--navy);color:#fff;font-weight:600;font-size:11.5px;padding:10px 7px;text-align:right;white-space:normal;line-height:1.25;vertical-align:bottom;cursor:pointer;user-select:none;position:relative}
+th:first-child,td:first-child{text-align:left}
+th:hover{background:var(--navy2)}
+th .arr{opacity:.45;margin-left:3px;font-size:9px}
+th.sorted .arr{opacity:1;color:var(--gold)}
+td{padding:10px 7px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+tbody tr:hover td{background:#FAFBFC}
+td.tk{font-weight:700;color:var(--navy)}td.tk span{display:block;font-weight:400;color:var(--mute);font-size:12px}
+tfoot td{background:#FBF5E4;font-weight:700;border-top:2px solid var(--gold)}
+.note{font-size:12.5px;color:var(--mute);margin-top:10px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.chartbox{position:relative;height:320px}
+.card h3{margin:0 0 4px;font-size:16px;color:var(--navy)}
+.card .cap{margin:0 0 14px;color:var(--mute);font-size:13px}
+.takeaways{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.tk-card{background:#fff;border-left:4px solid var(--gold);border-radius:10px;padding:16px 18px;box-shadow:0 2px 12px rgba(15,37,55,.05)}
+.tk-card b{color:var(--navy);display:block;margin-bottom:4px}
+.tk-card p{margin:0;font-size:14.5px;color:#36424f}
+.explorer{display:grid;grid-template-columns:340px 1fr;gap:22px}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.pill{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;font-weight:600;font-size:13px;cursor:pointer;color:var(--ink)}
+.pill.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.ctrl{margin-bottom:20px}
+.ctrl label{display:flex;justify-content:space-between;font-weight:600;font-size:14px;margin-bottom:6px}
+.ctrl label output{color:var(--navy);font-weight:800}
+.ctrl small{color:var(--mute);font-size:12px}
+input[type=range]{width:100%;accent-color:var(--gold)}
+.outs{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.out{background:var(--bg);border-radius:10px;padding:14px}
+.out .l{font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em;font-weight:600}
+.out .v{font-size:24px;font-weight:800;color:var(--navy);margin-top:2px}
+.out .s{font-size:12.5px;color:var(--mute)}
+.up{color:#1c7c43!important}.down{color:#b3261e!important}
+.pricebar{margin-top:18px}
+.pb-row{display:flex;align-items:center;gap:10px;font-size:13px;margin:8px 0}
+.pb-row span:first-child{width:150px;color:var(--mute)}
+.pb-track{flex:1;background:#EDF1F5;border-radius:6px;height:14px;overflow:hidden}
+.pb-fill{height:100%;border-radius:6px;transition:width .2s}
+.pb-row b{width:80px;text-align:right}
+.reset{background:none;border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-weight:600;cursor:pointer;color:var(--navy)}
+.sources{font-size:13.5px;color:#3a4653}
+.sources table{font-size:13px}.sources th{cursor:default}
+footer{background:var(--navy);color:#9fb0c1;padding:26px 24px;font-size:13px;margin-top:50px}
+footer a{color:#fff}
+@media(max-width:860px){.kpis{grid-template-columns:repeat(2,1fr)}.grid2,.takeaways,.explorer{grid-template-columns:1fr}.outs{grid-template-columns:1fr 1fr}}
+</style></head>
+<body>
+<header class="hero"><div class="wrap">
+<div class="kicker">Equity Research Project &nbsp;|&nbsp; Peer Valuation and Margins</div>
+<h1>Cloud and AI Big Tech: Who Spends on AI and Who Gets Paid</h1>
+<p class="lede">A peer valuation and margin model for NVIDIA, Microsoft, Amazon, Alphabet and AMD built from each company's latest 10-K. It compares what the market pays for each business with how much cash it actually keeps after the AI infrastructure build.</p>
+<div class="by"><strong>Yasir Bhura</strong>
+<a href="https://www.linkedin.com/in/yasir-bhura" target="_blank" rel="noopener">LinkedIn</a>
+<a href="https://bhuyasir.github.io" target="_blank" rel="noopener">bhuyasir.github.io</a>
+<span>Prices as of December 11, 2026 close</span></div>
+<div class="btns">
+<a class="btn gold" href="Cloud_AI_Peer_Valuation_Model_Yasir_Bhura.xlsx" download>&#8681; Download Excel Model</a>
+<a class="btn ghost" href="Yasir_Bhura_Cloud_AI_Peer_Valuation_Brief.pdf" target="_blank">&#8681; 1-Page PDF Brief</a>
+</div></div></header>
+<nav class="sub"><div class="wrap"><a href="#comps">Peer Comps</a><a href="#charts">Margins and CapEx</a><a href="#trends">Three-Year Trends</a><a href="#explorer">Valuation Explorer</a><a href="#takeaways">Takeaways</a><a href="#sources">Sources</a></div></nav>
+<main><div class="wrap">
+<div class="kpis" id="kpis"></div>
+
+<section id="comps"><h2>Peer Comps</h2>
+<p class="sec-sub">USD. Click any column header to sort. Mean and median rows stay fixed at the bottom.</p>
+<div class="card tablewrap"><table id="comps-table"><thead><tr id="comps-head"></tr></thead><tbody></tbody><tfoot></tfoot></table>
+<p class="note">Market Cap = share price x FY diluted shares. EV = Market Cap + Total Debt minus Cash and ST Investments. EBITDA = Operating Income + D&amp;A (calculated, not reported). FCF = Operating Cash Flow minus gross CapEx. AMD's operating multiples are inflated by $2.3B of acquisition intangible amortization, so the median is the better reference point.</p></div>
+</section>
+
+<section id="charts"><h2>Margins and CapEx Intensity</h2>
+<p class="sec-sub">The suppliers keep most of every revenue dollar. The cloud platforms are reinvesting a growing share of theirs.</p>
+<div class="grid2">
+<div class="card"><h3>Operating Margin vs. FCF Margin</h3><p class="cap">Latest fiscal year. The gap between the two bars is mostly capex.</p><div class="chartbox"><canvas id="c1"></canvas></div></div>
+<div class="card"><h3>CapEx as % of Revenue</h3><p class="cap">Gross purchases of property and equipment divided by revenue.</p><div class="chartbox"><canvas id="c2"></canvas></div></div>
+</div></section>
+
+<section id="trends"><h2>Three-Year Trends</h2>
+<p class="sec-sub">Three most recent fiscal years from each 10-K. Switch between capex intensity, free cash flow and operating margin.</p>
+<div class="card"><div class="pills" id="trend-pills"><button class="pill on" data-m="capex">CapEx % of Revenue</button><button class="pill" data-m="fcf">Free Cash Flow ($B)</button><button class="pill" data-m="om">Operating Margin</button></div>
+<div class="chartbox" style="height:340px"><canvas id="c3"></canvas></div>
+<p class="note">Fiscal years differ. NVIDIA ends in late January, Microsoft on June 30 and the others in December. Year labels show each company's own fiscal years from oldest to latest.</p></div>
+</section>
+
+<section id="explorer"><h2>Valuation Sensitivity Explorer</h2>
+<p class="sec-sub">Pick a company and move the sliders. Every output recalculates live from the 10-K inputs.</p>
+<div class="card"><div class="pills" id="co-pills"></div>
+<div class="explorer"><div>
+<div class="ctrl"><label>Target EV / EBITDA <output id="o-mult"></output></label><input type="range" id="s-mult" min="8" max="40" step="0.5"><small id="h-mult"></small></div>
+<div class="ctrl"><label>FCF margin <output id="o-fcf"></output></label><input type="range" id="s-fcf" min="0" max="60" step="0.5"><small id="h-fcf"></small></div>
+<div class="ctrl"><label>Target FCF yield <output id="o-yld"></output></label><input type="range" id="s-yld" min="1" max="6" step="0.1"><small id="h-yld"></small></div>
+<button class="reset" id="reset">Reset to actuals</button>
+</div><div>
+<div class="outs">
+<div class="out"><div class="l">Implied EV</div><div class="v" id="r-ev"></div><div class="s">Multiple x actual EBITDA</div></div>
+<div class="out"><div class="l">Implied price (EBITDA)</div><div class="v" id="r-px1"></div><div class="s" id="r-px1s"></div></div>
+<div class="out"><div class="l">Implied FCF</div><div class="v" id="r-fcf"></div><div class="s">Revenue x FCF margin</div></div>
+<div class="out"><div class="l">FCF yield at today's price</div><div class="v" id="r-yld"></div><div class="s">Implied FCF / market cap</div></div>
+<div class="out"><div class="l">EV / FCF at today's price</div><div class="v" id="r-evfcf"></div><div class="s">Current EV / implied FCF</div></div>
+<div class="out"><div class="l">Implied price (FCF yield)</div><div class="v" id="r-px2"></div><div class="s" id="r-px2s"></div></div>
+</div>
+<div class="pricebar" id="pricebar"></div>
+</div></div></div>
+</section>
+
+<section id="takeaways"><h2>Takeaways</h2>
+<div class="takeaways" id="tk"></div></section>
+
+<section id="sources"><h2>Sources and Notes</h2>
+<div class="card sources tablewrap"><table><thead><tr><th>Ticker</th><th style="text-align:left">Filing</th><th style="text-align:left">Fiscal Year</th><th style="text-align:left">Period End</th><th style="text-align:left">Filed</th><th style="text-align:left">Accession No.</th></tr></thead><tbody id="src"></tbody></table>
+<p class="note">Financial data: SEC EDGAR 10-K filings via the XBRL company facts API, checked line by line against each filing's statements. Share prices: Nasdaq closing prices on December 11, 2026. Gross profit is derived for Amazon and Alphabet (revenue less cost of sales). Total debt excludes leases. AMD operating cash flow uses continuing operations. Amazon reports its own FCF net of $3.5B in proceeds and incentives ($11.2B), while this model uses gross capex for every company. Nothing here is investment advice.</p></div>
+</section>
+</div></main>
+<footer><div class="wrap">Built by Yasir Bhura &nbsp;|&nbsp; <a href="https://www.linkedin.com/in/yasir-bhura" target="_blank" rel="noopener">LinkedIn</a> &nbsp;|&nbsp; <a href="https://bhuyasir.github.io">bhuyasir.github.io</a> &nbsp;|&nbsp; Data from SEC EDGAR 10-K filings and Nasdaq closing prices on December 11, 2026.</div></footer>
+<script>
+const D=[{"t": "NVDA", "name": "NVIDIA", "fy": "FY2026", "period_end": "2026-01-25", "price": 127.53, "shares": 24514, "cash": 62556, "debt": 8468, "rev": 215938, "gp": 153463, "oi": 130387, "da": 2843, "ni": 120067, "ocf": 102718, "capex": 6042, "mcap": 3126270.42, "ev": 3072182.42, "ebitda": 133230, "fcf": 96676, "gm": 0.7106808435754708, "om": 0.6038168363141272, "em": 0.6169826524280118, "fm": 0.44770258129648327, "capex_pct": 0.027980253591308617, "ev_rev": 14.227150478378052, "ev_ebitda": 23.05923906027171, "pe": 26.03771577535876, "fcf_yield": 0.03092374843248525, "accn": "0001045810-26-000021", "cik": "1045810", "filed": "2026-02-25"}, {"t": "MSFT", "name": "Microsoft", "fy": "FY2026", "period_end": "2026-06-30", "price": 439.91, "shares": 7453, "cash": 76843, "debt": 40294, "rev": 331839, "gp": 225465, "oi": 155237, "da": 38534, "ni": 133749, "ocf": 182935, "capex": 115948, "mcap": 3278649.23, "ev": 3242100.23, "ebitda": 193771, "fcf": 66987, "gm": 0.6794409337058032, "om": 0.4678081840892722, "em": 0.5839307616042719, "fm": 0.20186596512164032, "capex_pct": 0.34941040685392616, "ev_rev": 9.770100048517504, "ev_ebitda": 16.73160705162279, "pe": 24.51344854914803, "fcf_yield": 0.0204312798658245, "accn": "0001193125-26-323660", "cik": "789019", "filed": "2026-07-29"}, {"t": "AMZN", "name": "Amazon", "fy": "FY2025", "period_end": "2025-12-31", "price": 252.39, "shares": 10827, "cash": 123029, "debt": 68396, "rev": 716924, "gp": 360510, "oi": 79975, "da": 65756, "ni": 77670, "ocf": 139514, "capex": 131819, "mcap": 2732626.53, "ev": 2677993.53, "ebitda": 145731, "fcf": 7695, "gm": 0.5028566486824266, "om": 0.11155296795755199, "em": 0.2032725923528854, "fm": 0.010733355278941701, "capex_pct": 0.18386746712343288, "ev_rev": 3.735393891123745, "ev_ebitda": 18.376279103279327, "pe": 35.18252259559675, "fcf_yield": 0.0028159720750423954, "accn": "0001018724-26-000004", "cik": "1018724", "filed": "2026-02-06"}, {"t": "GOOGL", "name": "Alphabet", "fy": "FY2025", "period_end": "2025-12-31", "price": 268.85, "shares": 12230, "cash": 126843, "debt": 48543, "rev": 402836, "gp": 240301, "oi": 129039, "da": 21136, "ni": 132170, "ocf": 164713, "capex": 91447, "mcap": 3288035.5000000005, "ev": 3209735.5000000005, "ebitda": 150175, "fcf": 73266, "gm": 0.5965231508603998, "om": 0.32032638592380025, "em": 0.3727943877905649, "fm": 0.18187550268595656, "capex_pct": 0.22700801318650765, "ev_rev": 7.967846716778045, "ev_ebitda": 21.3733011486599, "pe": 24.87732087463116, "fcf_yield": 0.022282606133662484, "accn": "0001652044-26-000018", "cik": "1652044", "filed": "2026-02-05"}, {"t": "AMD", "name": "AMD", "fy": "FY2025", "period_end": "2025-12-27", "price": 420.28, "shares": 1636, "cash": 10552, "debt": 3222, "rev": 34639, "gp": 17152, "oi": 3694, "da": 3004, "ni": 4335, "ocf": 6493, "capex": 974, "mcap": 687578.08, "ev": 680248.08, "ebitda": 6698, "fcf": 5519, "gm": 0.4951644100580271, "om": 0.10664280146655504, "em": 0.19336585929154998, "fm": 0.1593290799387973, "capex_pct": 0.02811859464765149, "ev_rev": 19.63821357429487, "ev_ebitda": 101.5598805613616, "pe": 158.61086043829295, "fcf_yield": 0.008026724761208212, "accn": "0000002488-26-000018", "cik": "2488", "filed": "2026-02-04"}], H={"NVDA": [["FY2024", 60922, 32972, 1069, 28090], ["FY2025", 130497, 81453, 3236, 64089], ["FY2026", 215938, 130387, 6042, 102718]], "MSFT": [["FY2024", 245122, 109433, 44477, 118548], ["FY2025", 281724, 128528, 64551, 136162], ["FY2026", 331839, 155237, 115948, 182935]], "AMZN": [["FY2023", 574785, 36852, 52729, 84946], ["FY2024", 637959, 68593, 82999, 115877], ["FY2025", 716924, 79975, 131819, 139514]], "GOOGL": [["FY2023", 307394, 84293, 32251, 101746], ["FY2024", 350018, 112390, 52535, 125299], ["FY2025", 402836, 129039, 91447, 164713]], "AMD": [["FY2023", 22680, 401, 546, 1667], ["FY2024", 25785, 1900, 636, 3041], ["FY2025", 34639, 3694, 974, 6493]]};
+const fmtB=v=>v>=1e6?'$'+(v/1e6).toFixed(2)+'T':'$'+(v/1e3).toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:1})+'B';
+const fp=v=>(v*100).toFixed(1)+'%', fx=v=>v.toFixed(1)+'x', fd=v=>'$'+v.toFixed(2);
+const mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
+const median=a=>{const s=[...a].sort((x,y)=>x-y),m=Math.floor(s.length/2);return s.length%2?s[m]:(s[m-1]+s[m])/2};
+const by=t=>D.find(d=>d.t===t);
+// KPIs
+const nv=by('NVDA'),mf=by('MSFT'),am=by('AMZN'),go=by('GOOGL'),ad=by('AMD');
+const kp=[[fp(mf.capex_pct),'Microsoft capex as a share of FY2026 revenue'],[fp(nv.om),'NVIDIA operating margin in FY2026'],[fmtB(am.fcf),'Amazon FY2025 free cash flow after '+fmtB(am.capex)+' of capex'],[fx(median(D.map(d=>d.ev_ebitda))),'Peer median EV/EBITDA']];
+document.getElementById('kpis').innerHTML=kp.map(k=>`<div class="kpi"><div class="v">${k[0]}</div><div class="l">${k[1]}</div></div>`).join('');
+// table
+const cols=[['t','Company',null],['price','Price',fd],['mcap','Market Cap',fmtB],['ev','EV',fmtB],['rev','Revenue',fmtB],['ebitda','EBITDA',fmtB],['fcf','FCF',fmtB],['gm','Gross Margin',fp],['om','Op. Margin',fp],['fm','FCF Margin',fp],['capex_pct','CapEx % of Rev',fp],['ev_rev','EV / Rev',fx],['ev_ebitda','EV / EBITDA',fx],['pe','P / E',fx],['fcf_yield','FCF Yield',fp]];
+let sortK=null,asc=false;
+function drawTable(){
+  const rows=[...D]; if(sortK){rows.sort((a,b)=>sortK==='t'?a.t.localeCompare(b.t)*(asc?1:-1):(a[sortK]-b[sortK])*(asc?1:-1))}
+  document.getElementById('comps-head').innerHTML=cols.map(c=>`<th data-k="${c[0]}" class="${sortK===c[0]?'sorted':''}">${c[1]}<span class="arr">${sortK===c[0]?(asc?'&#9650;':'&#9660;'):'&#8597;'}</span></th>`).join('');
+  document.querySelector('#comps-table tbody').innerHTML=rows.map(d=>'<tr>'+cols.map(c=>c[0]==='t'?`<td class="tk">${d.t}<span>${d.name} ${d.fy}</span></td>`:`<td>${c[2](d[c[0]])}</td>`).join('')+'</tr>').join('');
+  document.querySelector('#comps-table tfoot').innerHTML=[['Peer Mean',mean],['Peer Median',median]].map(([n,f])=>'<tr>'+cols.map(c=>c[0]==='t'?`<td>${n}</td>`:(c[0]==='price'?'<td></td>':`<td>${c[2](f(D.map(d=>d[c[0]])))}</td>`)).join('')+'</tr>').join('');
+  document.querySelectorAll('#comps-head th').forEach(th=>th.onclick=()=>{const k=th.dataset.k;if(sortK===k)asc=!asc;else{sortK=k;asc=k==='t'};drawTable()});
+}
+drawTable();
+// charts
+Chart.defaults.font.family='Inter,system-ui,sans-serif';Chart.defaults.color='#64717f';
+const pctAxis={ticks:{callback:v=>v+'%'},grid:{color:'#EEF2F6'}};
+new Chart(c1,{type:'bar',data:{labels:D.map(d=>d.t),datasets:[{label:'Operating margin',data:D.map(d=>+(d.om*100).toFixed(1)),backgroundColor:'#0F2537',borderRadius:4},{label:'FCF margin',data:D.map(d=>+(d.fm*100).toFixed(1)),backgroundColor:'#C59B27',borderRadius:4}]},options:{maintainAspectRatio:false,scales:{y:pctAxis,x:{grid:{display:false}}},plugins:{legend:{position:'bottom'},tooltip:{callbacks:{label:c=>c.dataset.label+': '+c.raw+'%'}}}}});
+new Chart(c2,{type:'bar',data:{labels:D.map(d=>d.t),datasets:[{label:'CapEx % of revenue',data:D.map(d=>+(d.capex_pct*100).toFixed(1)),backgroundColor:D.map(d=>['MSFT','AMZN','GOOGL'].includes(d.t)?'#0F2537':'#C59B27'),borderRadius:4}]},options:{maintainAspectRatio:false,scales:{y:pctAxis,x:{grid:{display:false}}},plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>c.raw+'% of revenue | CapEx '+fmtB(D[c.dataIndex].capex)}}}}});
+const tcol={NVDA:'#76A33A',MSFT:'#0F2537',AMZN:'#C59B27',GOOGL:'#4A7FB5',AMD:'#9B3B3B'};
+let c3c;
+function drawTrend(m){
+  const ds=Object.keys(H).map(t=>({label:t,borderColor:tcol[t],backgroundColor:tcol[t],tension:.25,borderWidth:2.5,pointRadius:4,
+    data:H[t].map(r=>m==='capex'?+(r[3]/r[1]*100).toFixed(1):m==='om'?+(r[2]/r[1]*100).toFixed(1):+((r[4]-r[3])/1000).toFixed(1)),fy:H[t].map(r=>r[0])}));
+  if(c3c)c3c.destroy();
+  c3c=new Chart(c3,{type:'line',data:{labels:['Two years prior','Prior year','Latest fiscal year'],datasets:ds},options:{maintainAspectRatio:false,scales:{y:m==='fcf'?{ticks:{callback:v=>'$'+v+'B'},grid:{color:'#EEF2F6'}}:pctAxis,x:{grid:{display:false}}},plugins:{legend:{position:'bottom'},tooltip:{callbacks:{label:c=>c.dataset.label+' '+c.dataset.fy[c.dataIndex]+': '+(m==='fcf'?'$'+c.raw+'B':c.raw+'%')}}}}});
+}
+drawTrend('capex');
+document.querySelectorAll('#trend-pills .pill').forEach(b=>b.onclick=()=>{document.querySelectorAll('#trend-pills .pill').forEach(x=>x.classList.remove('on'));b.classList.add('on');drawTrend(b.dataset.m)});
+// explorer
+let cur='NVDA';
+const sm=document.getElementById('s-mult'),sf=document.getElementById('s-fcf'),sy=document.getElementById('s-yld');
+document.getElementById('co-pills').innerHTML=D.map(d=>`<button class="pill${d.t===cur?' on':''}" data-t="${d.t}">${d.name}</button>`).join('');
+document.querySelectorAll('#co-pills .pill').forEach(b=>b.onclick=()=>{cur=b.dataset.t;document.querySelectorAll('#co-pills .pill').forEach(x=>x.classList.toggle('on',x===b));resetVals()});
+function resetVals(){const d=by(cur);sm.max=Math.max(40,Math.ceil(d.ev_ebitda/5)*5+10);sm.value=Math.round(d.ev_ebitda*2)/2;sf.value=Math.max(0,Math.round(d.fm*200)/2);sy.value=Math.min(6,Math.max(1,Math.round(d.fcf_yield*1000)/10));calc()}
+function chg(v,base){const p=v/base-1;return `<span class="${p>=0?'up':'down'}">${p>=0?'+':''}${(p*100).toFixed(1)}% vs. ${fd(base)}</span>`}
+function calc(){
+  const d=by(cur),m=+sm.value,f=+sf.value/100,y=+sy.value/100;
+  document.getElementById('o-mult').textContent=m.toFixed(1)+'x';document.getElementById('o-fcf').textContent=(f*100).toFixed(1)+'%';document.getElementById('o-yld').textContent=(y*100).toFixed(1)+'%';
+  document.getElementById('h-mult').textContent='Actual today: '+fx(d.ev_ebitda)+' | peer median '+fx(median(D.map(x=>x.ev_ebitda)));
+  document.getElementById('h-fcf').textContent='Actual latest FY: '+fp(d.fm)+' | peer median '+fp(median(D.map(x=>x.fm)));
+  document.getElementById('h-yld').textContent='Actual today: '+fp(d.fcf_yield)+' | peer median '+fp(median(D.map(x=>x.fcf_yield)));
+  const ev=m*d.ebitda,px1=(ev-d.debt+d.cash)/d.shares,fcf=d.rev*f,px2=fcf/y/d.shares;
+  document.getElementById('r-ev').textContent=fmtB(ev);
+  document.getElementById('r-px1').textContent=fd(px1);document.getElementById('r-px1s').innerHTML=chg(px1,d.price);
+  document.getElementById('r-fcf').textContent=fmtB(fcf);
+  document.getElementById('r-yld').textContent=fp(fcf/d.mcap);
+  document.getElementById('r-evfcf').textContent=fcf>0?fx(d.ev/fcf):'n/a';
+  document.getElementById('r-px2').textContent=fd(px2);document.getElementById('r-px2s').innerHTML=chg(px2,d.price);
+  const mx=Math.max(px1,px2,d.price)*1.08;
+  document.getElementById('pricebar').innerHTML=[['Current price',d.price,'#64717f'],['Implied (EV/EBITDA)',px1,'#0F2537'],['Implied (FCF yield)',px2,'#C59B27']].map(r=>`<div class="pb-row"><span>${r[0]}</span><div class="pb-track"><div class="pb-fill" style="width:${Math.max(1,r[1]/mx*100)}%;background:${r[2]}"></div></div><b>${fd(r[1])}</b></div>`).join('');
+}
+[sm,sf,sy].forEach(s=>s.oninput=calc);document.getElementById('reset').onclick=resetVals;resetVals();
+// takeaways
+const tk=[
+ ['The platforms are funding the build',`Microsoft, Amazon and Alphabet spent ${fmtB(mf.capex+am.capex+go.capex)} on capex in their latest fiscal years. Microsoft now spends ${fp(mf.capex_pct)} of revenue on capex, up from 18.1% two years earlier.`],
+ ['NVIDIA keeps the cash',`NVIDIA turned ${fmtB(nv.rev)} of revenue into a ${fp(nv.om)} operating margin and ${fmtB(nv.fcf)} of free cash flow while spending only ${fp(nv.capex_pct)} of revenue on capex.`],
+ ['Capex is squeezing free cash flow',`Amazon's operating cash flow grew to ${fmtB(am.ocf)} but FCF fell to ${fmtB(am.fcf)} from $32.2B in FY2023. Microsoft's FCF slipped to ${fmtB(mf.fcf)} even as operating income rose 21%.`],
+ ['No margin premium for NVIDIA',`At ${fx(nv.ev_ebitda)} EV/EBITDA and ${fx(nv.pe)} earnings NVIDIA trades close to Alphabet (${fx(go.ev_ebitda)} and ${fx(go.pe)}). AMD at ${fx(ad.ev_ebitda)} EV/EBITDA is priced on growth well beyond its FY2025 results.`]];
+document.getElementById('tk').innerHTML=tk.map(t=>`<div class="tk-card"><b>${t[0]}</b><p>${t[1]}</p></div>`).join('');
+document.getElementById('src').innerHTML=D.map(d=>`<tr><td class="tk">${d.t}</td><td style="text-align:left"><a href="https://www.sec.gov/Archives/edgar/data/${d.cik}/${d.accn.replace(/-/g,'')}/" target="_blank" rel="noopener">10-K</a></td><td style="text-align:left">${d.fy}</td><td style="text-align:left">${d.period_end}</td><td style="text-align:left">${d.filed}</td><td style="text-align:left">${d.accn}</td></tr>`).join('');
+</script>
+</body></html>
